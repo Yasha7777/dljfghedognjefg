@@ -38,7 +38,7 @@ test:
   image: ubuntu:22.04
   dependencies:
     - build
-  allow_failure: true  # ← НЕ ПАДАТЬ
+  allow_failure: true
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
@@ -51,13 +51,13 @@ test:
     - ./quadratic_output_tests 2>&1 | tee ${CI_PROJECT_DIR}/quadratic_output_tests.log || true
     - cd ${CI_PROJECT_DIR}
     - mkdir -p coverage
-    - gcovr -r . --print-summary || true
-    - gcovr --xml-pretty -r . -o coverage/coverage.xml || true
-    - gcovr --html-details -r . -o coverage/index.html || true
+    - gcovr -r . --print-summary
+    - gcovr --xml-pretty -r . -o coverage/coverage.xml  # ← В ПАПКУ
+    - gcovr --html-details -r . -o coverage/index.html  # ← В ПАПКУ
   coverage: '/TOTAL.*(\d+)%/'
   artifacts:
     paths:
-      - coverage/
+      - coverage/  # ← ПАПКА
       - "*.log"
     when: always
     expire_in: 1 week
@@ -129,6 +129,7 @@ pages:
   artifacts:
     paths:
       - public
+    publish: public  # ← ФИКС
     expire_in: 30 days
   only:
     - main
