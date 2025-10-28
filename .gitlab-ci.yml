@@ -110,6 +110,7 @@ export_sonar:
     - main
 
 # === PAGES ===
+# === PAGES ===
 pages:
   stage: deploy
   image: busybox
@@ -117,7 +118,7 @@ pages:
     - test
   script:
     - mkdir -p public
-    - mv coverage public/ || true
+    - cp -r coverage/* public/ || true  # ← КОПИРУЙ, НЕ MV
   artifacts:
     paths:
       - public
