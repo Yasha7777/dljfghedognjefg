@@ -246,7 +246,7 @@ tests/CMakeFiles/runTests.dir/all: googletest/CMakeFiles/gtest.dir/all
 tests/CMakeFiles/runTests.dir/all: googletest/CMakeFiles/gtest_main.dir/all
 	$(MAKE) $(MAKESILENT) -f tests/CMakeFiles/runTests.dir/build.make tests/CMakeFiles/runTests.dir/depend
 	$(MAKE) $(MAKESILENT) -f tests/CMakeFiles/runTests.dir/build.make tests/CMakeFiles/runTests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles --progress-num=22,23 "Built target runTests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles --progress-num=21,22 "Built target runTests"
 .PHONY : tests/CMakeFiles/runTests.dir/all
 
 # Build rule for subdir invocation for target.
@@ -302,12 +302,12 @@ tests/CMakeFiles/quadratic_output_tests.dir/all: googletest/CMakeFiles/gtest.dir
 tests/CMakeFiles/quadratic_output_tests.dir/all: googletest/CMakeFiles/gtest_main.dir/all
 	$(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/depend
 	$(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/build
-	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles --progress-num=19,20,21 "Built target quadratic_output_tests"
+	@$(CMAKE_COMMAND) -E cmake_echo_color "--switch=$(COLOR)" --progress-dir=/home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles --progress-num=19,20 "Built target quadratic_output_tests"
 .PHONY : tests/CMakeFiles/quadratic_output_tests.dir/all
 
 # Build rule for subdir invocation for target.
 tests/CMakeFiles/quadratic_output_tests.dir/rule: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles 17
+	$(CMAKE_COMMAND) -E cmake_progress_start /home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles 16
 	$(MAKE) $(MAKESILENT) -f CMakeFiles/Makefile2 tests/CMakeFiles/quadratic_output_tests.dir/all
 	$(CMAKE_COMMAND) -E cmake_progress_start /home/04/kachalin/testing_sw/lw_1_software_testing/build/CMakeFiles 0
 .PHONY : tests/CMakeFiles/quadratic_output_tests.dir/rule

@@ -1,4 +1,4 @@
-runTests 1 0.0549074
-quadratic_file_test 1 0.0702428
-quadratic_output_tests 1 0.0614777
+runTests 1 0.0768725
+quadratic_file_test 1 0.067482
+quadratic_output_tests 1 0.0853034
 ---

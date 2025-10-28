@@ -92,7 +92,6 @@ quadratic_file_test_EXTERNAL_OBJECTS =
 
 tests/quadratic_file_test: tests/CMakeFiles/quadratic_file_test.dir/quadratic_file_test.cpp.o
 tests/quadratic_file_test: tests/CMakeFiles/quadratic_file_test.dir/build.make
-tests/quadratic_file_test: googletest/libgtest.a
 tests/quadratic_file_test: googletest/libgtest_main.a
 tests/quadratic_file_test: app/libquad_lib.a
 tests/quadratic_file_test: googletest/libgtest.a

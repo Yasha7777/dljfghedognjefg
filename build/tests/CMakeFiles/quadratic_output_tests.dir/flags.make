@@ -6,5 +6,5 @@ CXX_DEFINES = -DTESTS_DIR=\"/home/04/kachalin/testing_sw/lw_1_software_testing/t
 
 CXX_INCLUDES = -I/home/04/kachalin/testing_sw/lw_1_software_testing/app -I/home/04/kachalin/testing_sw/lw_1_software_testing/googletest/include -I/home/04/kachalin/testing_sw/lw_1_software_testing/googletest
 
-CXX_FLAGS = -std=c++1z
+CXX_FLAGS = -std=c++1z --coverage
 

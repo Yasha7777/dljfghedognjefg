@@ -1,10 +1,10 @@
-Start testing: Oct 28 19:58 MSK
+Start testing: Oct 29 01:01 MSK
 ----------------------------------------------------------
 1/3 Testing: runTests
 1/3 Test: runTests
 Command: "/home/04/kachalin/testing_sw/lw_1_software_testing/build/tests/runTests"
 Directory: /home/04/kachalin/testing_sw/lw_1_software_testing/build/tests
-"runTests" start time: Oct 28 19:58 MSK
+"runTests" start time: Oct 29 01:01 MSK
 Output:
 ----------------------------------------------------------
 [==========] Running 1 test from 1 test suite.
@@ -97,10 +97,10 @@ x2 = -1.000000000000 - 1.000000000000i
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.05 sec
+Test time =   0.08 sec
 ----------------------------------------------------------
 Test Passed.
-"runTests" end time: Oct 28 19:58 MSK
+"runTests" end time: Oct 29 01:01 MSK
 "runTests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -108,7 +108,7 @@ Test Passed.
 2/3 Test: quadratic_file_test
 Command: "/home/04/kachalin/testing_sw/lw_1_software_testing/build/tests/quadratic_file_test"
 Directory: /home/04/kachalin/testing_sw/lw_1_software_testing/build/tests
-"quadratic_file_test" start time: Oct 28 19:58 MSK
+"quadratic_file_test" start time: Oct 29 01:01 MSK
 Output:
 ----------------------------------------------------------
 Running main() from /home/04/kachalin/testing_sw/lw_1_software_testing/googletest/src/gtest_main.cc
@@ -250,17 +250,17 @@ x1 = -2
 x2 = 0
 Итог: Все ок
 ------------------------
-[       OK ] QuadraticFileTests.FileInput (4 ms)
-[----------] 1 test from QuadraticFileTests (5 ms total)
+[       OK ] QuadraticFileTests.FileInput (1 ms)
+[----------] 1 test from QuadraticFileTests (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 2 tests from 2 test suites ran. (5 ms total)
+[==========] 2 tests from 2 test suites ran. (2 ms total)
 [  PASSED  ] 2 tests.
 <end of output>
 Test time =   0.07 sec
 ----------------------------------------------------------
 Test Passed.
-"quadratic_file_test" end time: Oct 28 19:58 MSK
+"quadratic_file_test" end time: Oct 29 01:01 MSK
 "quadratic_file_test" time elapsed: 00:00:00
 ----------------------------------------------------------
 
@@ -268,7 +268,7 @@ Test Passed.
 3/3 Test: quadratic_output_tests
 Command: "/home/04/kachalin/testing_sw/lw_1_software_testing/build/tests/quadratic_output_tests"
 Directory: /home/04/kachalin/testing_sw/lw_1_software_testing/build/tests
-"quadratic_output_tests" start time: Oct 28 19:58 MSK
+"quadratic_output_tests" start time: Oct 29 01:01 MSK
 Output:
 ----------------------------------------------------------
 Running main() from /home/04/kachalin/testing_sw/lw_1_software_testing/googletest/src/gtest_main.cc
@@ -375,11 +375,11 @@ x2 = 0.000000000000 - 1.000000000000i
 [==========] 1 test from 1 test suite ran. (0 ms total)
 [  PASSED  ] 1 test.
 <end of output>
-Test time =   0.06 sec
+Test time =   0.09 sec
 ----------------------------------------------------------
 Test Passed.
-"quadratic_output_tests" end time: Oct 28 19:58 MSK
+"quadratic_output_tests" end time: Oct 29 01:01 MSK
 "quadratic_output_tests" time elapsed: 00:00:00
 ----------------------------------------------------------
 
-End testing: Oct 28 19:58 MSK
+End testing: Oct 29 01:01 MSK

@@ -8,7 +8,6 @@ set(CMAKE_DEPENDS_LANGUAGES
 
 # The set of dependency files which are needed:
 set(CMAKE_DEPENDS_DEPENDENCY_FILES
-  "/home/04/kachalin/testing_sw/lw_1_software_testing/app/solve_quadratic.cpp" "tests/CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o" "gcc" "tests/CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o.d"
   "/home/04/kachalin/testing_sw/lw_1_software_testing/tests/quadratic_output_tests.cpp" "tests/CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o" "gcc" "tests/CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o.d"
   )
 

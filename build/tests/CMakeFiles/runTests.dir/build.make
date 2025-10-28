@@ -92,7 +92,6 @@ runTests_EXTERNAL_OBJECTS =
 
 tests/runTests: tests/CMakeFiles/runTests.dir/main.cpp.o
 tests/runTests: tests/CMakeFiles/runTests.dir/build.make
-tests/runTests: googletest/libgtest.a
 tests/runTests: googletest/libgtest_main.a
 tests/runTests: app/libquad_lib.a
 tests/runTests: googletest/libgtest.a

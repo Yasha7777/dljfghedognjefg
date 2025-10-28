@@ -168,30 +168,6 @@ quadratic_output_tests/fast:
 	cd /home/04/kachalin/testing_sw/lw_1_software_testing/build && $(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/build
 .PHONY : quadratic_output_tests/fast
 
-__/app/solve_quadratic.o: __/app/solve_quadratic.cpp.o
-.PHONY : __/app/solve_quadratic.o
-
-# target to build an object file
-__/app/solve_quadratic.cpp.o:
-	cd /home/04/kachalin/testing_sw/lw_1_software_testing/build && $(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o
-.PHONY : __/app/solve_quadratic.cpp.o
-
-__/app/solve_quadratic.i: __/app/solve_quadratic.cpp.i
-.PHONY : __/app/solve_quadratic.i
-
-# target to preprocess a source file
-__/app/solve_quadratic.cpp.i:
-	cd /home/04/kachalin/testing_sw/lw_1_software_testing/build && $(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.i
-.PHONY : __/app/solve_quadratic.cpp.i
-
-__/app/solve_quadratic.s: __/app/solve_quadratic.cpp.s
-.PHONY : __/app/solve_quadratic.s
-
-# target to generate assembly for a file
-__/app/solve_quadratic.cpp.s:
-	cd /home/04/kachalin/testing_sw/lw_1_software_testing/build && $(MAKE) $(MAKESILENT) -f tests/CMakeFiles/quadratic_output_tests.dir/build.make tests/CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.s
-.PHONY : __/app/solve_quadratic.cpp.s
-
 main.o: main.cpp.o
 .PHONY : main.o
 
@@ -276,9 +252,6 @@ help:
 	@echo "... quadratic_file_test"
 	@echo "... quadratic_output_tests"
 	@echo "... runTests"
-	@echo "... __/app/solve_quadratic.o"
-	@echo "... __/app/solve_quadratic.i"
-	@echo "... __/app/solve_quadratic.s"
 	@echo "... main.o"
 	@echo "... main.i"
 	@echo "... main.s"

@@ -1,6 +1,4 @@
 file(REMOVE_RECURSE
-  "CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o"
-  "CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o.d"
   "CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o"
   "CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o.d"
   "quadratic_output_tests"

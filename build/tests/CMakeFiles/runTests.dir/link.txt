@@ -1,1 +1,1 @@
-/usr/bin/c++ CMakeFiles/runTests.dir/main.cpp.o -o runTests  ../googletest/libgtest.a ../googletest/libgtest_main.a -lpthread ../app/libquad_lib.a -lgcov ../googletest/libgtest.a 
+/usr/bin/c++ --coverage CMakeFiles/runTests.dir/main.cpp.o -o runTests  ../googletest/libgtest_main.a -lpthread ../app/libquad_lib.a -lgcov ../googletest/libgtest.a 

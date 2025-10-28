@@ -8,42 +8,30 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 enable_testing()
 
 include_directories(${CMAKE_SOURCE_DIR}/app)
-include_directories(${GTEST_INCLUDE_DIRS})
+
+function(setup_coverage target_name)
+    target_compile_options(${target_name} PRIVATE --coverage)
+    target_link_options(${target_name} PRIVATE --coverage)
+endfunction()
 
 add_definitions(-DTESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
 set(TEST_HEADERS test_quadratic.h)
 
-# Основные тесты
+# --- runTests ---
 add_executable(runTests main.cpp ${TEST_HEADERS})
-target_link_libraries(runTests 
-    gtest 
-    gtest_main 
-    pthread 
-    quad_lib
-    # Для покрытия
-    gcov
-)
+target_link_libraries(runTests gtest_main pthread quad_lib gcov)
+setup_coverage(runTests)
 add_test(NAME runTests COMMAND runTests)
 
-# Файловые тесты
+# --- quadratic_file_test ---
 add_executable(quadratic_file_test quadratic_file_test.cpp ${TEST_HEADERS})
-target_link_libraries(quadratic_file_test 
-    gtest 
-    gtest_main 
-    pthread 
-    quad_lib
-    gcov
-)
+target_link_libraries(quadratic_file_test gtest_main pthread quad_lib gcov)
+setup_coverage(quadratic_file_test)
 add_test(NAME quadratic_file_test COMMAND quadratic_file_test)
 
-# Выходные тесты
-add_executable(quadratic_output_tests quadratic_output_tests.cpp ../app/solve_quadratic.cpp)
-target_link_libraries(quadratic_output_tests 
-    gtest 
-    gtest_main 
-    pthread 
-    quad_lib
-    gcov
-)
+# --- quadratic_output_tests ---
+add_executable(quadratic_output_tests quadratic_output_tests.cpp ${TEST_HEADERS})
+target_link_libraries(quadratic_output_tests gtest_main pthread quad_lib gcov)
+setup_coverage(quadratic_output_tests)
 add_test(NAME quadratic_output_tests COMMAND quadratic_output_tests)
