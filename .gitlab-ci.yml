@@ -132,7 +132,6 @@ pages:
   artifacts:
     paths:
       - public
-    publish: public  # ← ФИКС
     expire_in: 30 days
   only:
     - main
