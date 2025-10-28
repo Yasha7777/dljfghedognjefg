@@ -11,7 +11,6 @@ before_script:
   - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck
   - pip install cppcheck-codequality
 
-# === BUILD (из ЛР4) ===
 build:
   stage: build
   script:
@@ -27,14 +26,15 @@ build:
     - make -j4
     - ls -la tests/ || echo "No tests dir"
   artifacts:
-    paths: [build/]
+    paths:
+      - build/
     when: always
     expire_in: 1 week
 
-# === TEST (логи + coverage) ===
 test:
   stage: test
-  dependencies: [build]
+  dependencies:
+    - build
   script:
     - cd build/tests
     - echo "=== RUNNING MAIN TEST ==="
@@ -48,13 +48,12 @@ test:
     - gcovr --html-details --filter build/tests/quadratic_file_test.cpp -o coverage/index.html
   coverage: '/TOTAL.*(\d+)%/'
   artifacts:
-    paths: 
+    paths:
       - coverage/
-      - *.log
+      - "*.log"
     when: always
     expire_in: 1 week
 
-# === CPPCHECK ===
 cppcheck:
   stage: test
   script:
@@ -68,7 +67,6 @@ cppcheck:
       - cppcheck.json
     expire_in: 1 week
 
-# === CLANG-TIDY ===
 clang_tidy:
   stage: test
   image: xianpengshen/clang-tools:19
@@ -79,7 +77,6 @@ clang_tidy:
       - clang-tidy.txt
     expire_in: 1 week
 
-# === SONAR ===
 export_sonar:
   stage: deploy
   image:
@@ -103,7 +100,6 @@ export_sonar:
     - merge_requests
     - main
 
-# === PAGES ===
 pages:
   stage: deploy
   image: busybox
