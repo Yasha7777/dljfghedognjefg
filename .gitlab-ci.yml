@@ -11,28 +11,21 @@ test:
     - apt-get update -y
     - apt-get install -y build-essential cmake gcovr
   script:
-    - echo "Working in: $(pwd)"
+    - pwd
     - ls -la
-    - |
-      # Убедимся, что мы в корне проекта
-      cd "${CI_PROJECT_DIR}"
-      mkdir -p build
-      cd build
-      cmake ..
-      make -j$(nproc)
-
-      # Запуск тестов
-      cd tests
-      ./runTests 2>&1 | tee "${CI_PROJECT_DIR}/runTests.log" || true
-      ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log" || true
-      ./quadratic_output_tests 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_output_tests.log" || true
-
-      # Покрытие
-      cd "${CI_PROJECT_DIR}"
-      mkdir -p coverage
-      gcovr -r . --print-summary
-      gcovr --cobertura-pretty -r . -o coverage/coverage.xml
-      gcovr --html-details -r . -o coverage/index.html
+    - mkdir -p build
+    - cd build
+    - cmake ..
+    - make -j$(nproc)
+    - cd tests
+    - ./runTests 2>&1 | tee "${CI_PROJECT_DIR}/runTests.log" || true
+    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log" || true
+    - ./quadratic_output_tests 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_output_tests.log" || true
+    - cd "${CI_PROJECT_DIR}"
+    - mkdir -p coverage
+    - gcovr -r . --print-summary
+    - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
+    - gcovr --html-details -r . -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
     paths:
