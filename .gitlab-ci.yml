@@ -1,58 +1,30 @@
 stages:
-  - build
   - test
   - deploy
 
-# === BUILD ===
-build:
-  stage: build
-  image: ubuntu:22.04
-  allow_failure: true
-  before_script:
-    - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck
-    - pip install cppcheck-codequality
-  script:
-    - cd /usr/src/gtest || true
-    - cmake . || true
-    - make -j4 || true
-    - mkdir -p /usr/lib || true
-    - cp lib/*.a /usr/lib/ || true
-    - cd ${CI_PROJECT_DIR}
-    - mkdir -p build
-    - cd build
-    - cmake .. -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage" || true
-    - make -j4 || true
-    - ls -la tests/ || echo "No tests dir"
-  artifacts:
-    paths:
-      - build/
-    when: always
-    expire_in: 1 week
-
-# === TEST ===
-# === TEST ===
+# === ЕДИНЫЙ TEST JOB (сборка + тесты + покрытие) ===
 test:
   stage: test
   image: ubuntu:22.04
-  dependencies:
-    - build  # предполагается, что у тебя есть job 'build', который создаёт build/
-  allow_failure: true
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y gcovr
+    - apt-get install -y build-essential cmake gcovr python3-pip
   script:
-    - cd build/tests
+    # Сборка
+    - mkdir build && cd build
+    - cmake ..
+    - make -j$(nproc)
+
+    # Запуск тестов
+    - cd tests
     - ./runTests 2>&1 | tee ${CI_PROJECT_DIR}/runTests.log || true
     - ./quadratic_file_test 2>&1 | tee ${CI_PROJECT_DIR}/quadratic_file_test.log || true
     - ./quadratic_output_tests 2>&1 | tee ${CI_PROJECT_DIR}/quadratic_output_tests.log || true
 
+    # Покрытие
     - cd ${CI_PROJECT_DIR}
     - mkdir -p coverage
-
-    # Генерация отчётов: покрытие только по app/ (где логика)
     - gcovr -r . --print-summary
     - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
     - gcovr --html-details -r . -o coverage/index.html
@@ -65,7 +37,8 @@ test:
     when: always
     expire_in: 1 week
 
-# === CPPCHECK ===
+# === ОСТАЛЬНЫЕ JOBS (cppcheck, clang_tidy, sonar, pages) — без изменений ===
+
 cppcheck:
   stage: test
   image: ubuntu:22.04
@@ -85,7 +58,6 @@ cppcheck:
       - cppcheck.json
     expire_in: 1 week
 
-# === CLANG-TIDY (БЕЗ apt!) ===
 clang_tidy:
   stage: test
   image: xianpengshen/clang-tools:19
@@ -96,7 +68,6 @@ clang_tidy:
       - clang-tidy.txt
     expire_in: 1 week
 
-# === SONAR ===
 export_sonar:
   stage: deploy
   image:
@@ -120,7 +91,6 @@ export_sonar:
     - merge_requests
     - main
 
-# === PAGES ===
 pages:
   stage: deploy
   image: busybox
