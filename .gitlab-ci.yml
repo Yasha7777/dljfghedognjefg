@@ -24,7 +24,7 @@ test:
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
     - gcovr -r . --print-summary
-    - gcovr --cobertura -r . -o coverage/coverage.xml
+    - gcovr -x -r . -o coverage/coverage.xml          # ← ИСПРАВЛЕНО: -x вместо --cobertura
     - gcovr --html-details -r . -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
