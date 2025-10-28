@@ -82,7 +82,7 @@ clang_tidy:
 # === SONAR ===
 export_sonar:
   stage: deploy
-  image: 
+  image:
     name: sonarsource/sonar-scanner-cli:11
     entrypoint: [""]
   variables:
