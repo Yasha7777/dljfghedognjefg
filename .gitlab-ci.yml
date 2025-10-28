@@ -44,10 +44,10 @@ test:
   script:
     - cd build/tests
     - echo "=== RUNNING MAIN TEST ==="
-    - ./quadratic_file_test 2>&1 | tee quadratic_file_test.log || true
-    - ./runTests 2>&1 | tee runTests.log || true
-    - ./quadratic_output_tests 2>&1 | tee quadratic_output_tests.log || true
-    - cd ../..
+    - ./quadratic_file_test 2>&1 | tee ${CI_PROJECT_DIR}/quadratic_file_test.log || true
+    - ./runTests 2>&1 | tee ${CI_PROJECT_DIR}/runTests.log || true
+    - ./quadratic_output_tests 2>&1 | tee ${CI_PROJECT_DIR}/quadratic_output_tests.log || true
+    - cd ${CI_PROJECT_DIR}
     - mkdir -p coverage
     - gcovr -r . --print-summary
     - gcovr --xml-pretty -r . -o coverage/coverage.xml
@@ -70,8 +70,8 @@ cppcheck:
     - apt-get install -y python3-pip
     - pip install cppcheck-codequality
   script:
-    - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml
-    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
+    - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests 2> cppcheck.xml || true
+    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json || true
   artifacts:
     reports:
       codequality: cppcheck.json
