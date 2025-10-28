@@ -1,1 +1,0 @@
-/usr/bin/c++ --coverage CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o -o quadratic_output_tests  ../googletest/libgtest_main.a -lpthread ../app/libquad_lib.a -lgcov ../googletest/libgtest.a 

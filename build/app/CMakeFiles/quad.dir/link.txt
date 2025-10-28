@@ -1,1 +1,0 @@
-/usr/bin/c++ --coverage CMakeFiles/quad.dir/main.cpp.o -o quad  libquad_lib.a 

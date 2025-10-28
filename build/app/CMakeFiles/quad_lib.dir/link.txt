@@ -1,2 +1,0 @@
-/usr/bin/ar qc libquad_lib.a CMakeFiles/quad_lib.dir/solve_quadratic.cpp.o
-/usr/bin/ranlib libquad_lib.a
