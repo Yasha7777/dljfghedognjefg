@@ -1,0 +1,1 @@
+/usr/bin/c++ CMakeFiles/quadratic_output_tests.dir/quadratic_output_tests.cpp.o CMakeFiles/quadratic_output_tests.dir/__/app/solve_quadratic.cpp.o -o quadratic_output_tests  ../googletest/libgtest.a ../googletest/libgtest_main.a -lpthread ../app/libquad_lib.a -lgcov ../googletest/libgtest.a 
