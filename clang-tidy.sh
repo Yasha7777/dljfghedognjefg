@@ -7,5 +7,8 @@ echo "Found files: $CPP_SRC_FILES"
 if [ -n "$CPP_SRC_FILES" ]; then
   clang-tidy --quiet \
     --header-filter='.*app/.*' \
-    $CPP_SRC_FILES -- -I./app > clang-tidy.txt 2>&1 || true
+    $CPP_SRC_FILES -- \
+    -x c++ \
+    -std=c++17 \
+    -I./app
 fi
