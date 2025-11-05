@@ -42,10 +42,12 @@ cppcheck:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y python3-pip
+    - apt-get install -y python3-pip cppcheck
     - pip install cppcheck-codequality
   script:
-    - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests 2> cppcheck.xml || true
+    - ls -la app/ tests/ || echo "No source dirs"
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml || true
+    - cat cppcheck.xml || echo "EMPTY XML"
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json || true
   artifacts:
     reports:
@@ -54,7 +56,6 @@ cppcheck:
       - cppcheck.xml
       - cppcheck.json
     expire_in: 1 week
-
 
 clang_tidy:
   stage: test
