@@ -32,8 +32,8 @@ std::string solveLinear(double b, double c) {
     return out.str();
 }
 
-// 2. Два действительных корня
-std::string solveTwoRealRoots(double a, double b, double D) {
+// 2. Два действительных корня — ДОБАВЬ c
+std::string solveTwoRealRoots(double a, double b, double c, double D) {
     std::ostringstream out;
     const double eps = 1e-12;
     double sqrtD = std::sqrt(D);
@@ -70,7 +70,7 @@ std::string solveOtherRoots(double a, double b, double D) {
     return out.str();
 }
 
-// ГЛАВНАЯ ФУНКЦИЯ — ПРОСТАЯ
+// ГЛАВНАЯ ФУНКЦИЯ
 std::string solveQuadratic(double a, double b, double c) {
     if (std::isnan(a) || std::isnan(b) || std::isnan(c)) {
         throw std::invalid_argument("Invalid input");
@@ -78,12 +78,12 @@ std::string solveQuadratic(double a, double b, double c) {
 
     const double eps = 1e-12;
     if (std::abs(a) < eps) {
-        return solveLinear(b, c);  // ← 1 вызов
+        return solveLinear(b, c);
     }
 
     double D = b * b - 4 * a * c;
     if (D > eps) {
-        return solveTwoRealRoots(a, b, D);  // ← 1 вызов
+        return solveTwoRealRoots(a, b, c, D);  // ← ПЕРЕДАЁМ c
     }
-    return solveOtherRoots(a, b, D);  // ← 1 вызов
+    return solveOtherRoots(a, b, D);
 }
