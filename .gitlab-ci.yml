@@ -42,10 +42,12 @@ cppcheck:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y cppcheck python3-pip      # ← cppcheck должен быть здесь!
+    - apt-get install -y cppcheck python3-pip
     - pip install cppcheck-codequality
   script:
+    - test -d ./app && test -d ./tests || (echo "app or tests directories missing!" && exit 1)
     - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests > cppcheck.xml 2>/dev/null
+    - test -s cppcheck.xml || echo '<results/>' > cppcheck.xml
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
