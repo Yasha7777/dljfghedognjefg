@@ -46,9 +46,9 @@ cppcheck:
     - pip install cppcheck-codequality
   script:
     - ls -la app/ tests/ || echo "No source dirs"
-    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml || true
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml 
     - cat cppcheck.xml || echo "EMPTY XML"
-    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json || true
+    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
       codequality: cppcheck.json
