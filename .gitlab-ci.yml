@@ -47,9 +47,8 @@ cppcheck:
     - which cppcheck
   script:
     - test -d ./app && test -d ./tests || (echo "ERROR: app or tests missing!" && exit 1)
-    # Запускаем cppcheck и сохраняем ВЕСЬ вывод для отладки
     - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests > cppcheck.xml 2>&1
-    - cat cppcheck.xml  # ← ВАЖНО: посмотрим, что реально в файле
+    - cat cppcheck.xml
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
