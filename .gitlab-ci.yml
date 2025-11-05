@@ -45,8 +45,8 @@ cppcheck:
     - apt-get install -y python3-pip
     - pip install cppcheck-codequality
   script:
-    - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests 2> cppcheck.xml || true
-    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json || true
+    - cppcheck --xml --enable=all --suppress=missingIncludeSystem ./app ./tests > cppcheck.xml 2>/dev/null 
+    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
       codequality: cppcheck.json
