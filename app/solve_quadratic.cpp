@@ -4,10 +4,7 @@
 #include <sstream>
 #include <iomanip>
 #include <algorithm>
-
-if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c)) {
-    throw std::invalid_argument("Коэффициенты должны быть конечными числами");
-}
+#include <stdexcept>  // ← ДОБАВЬ, если нет
 
 std::string formatNumber(double x) {
     std::ostringstream out;
@@ -36,7 +33,7 @@ std::string solveLinear(double b, double c) {
     return out.str();
 }
 
-// 2. Два действительных корня — ДОБАВЬ c
+// 2. Два действительных корня
 std::string solveTwoRealRoots(double a, double b, double c, double D) {
     std::ostringstream out;
     const double eps = 1e-12;
@@ -74,10 +71,11 @@ std::string solveOtherRoots(double a, double b, double D) {
     return out.str();
 }
 
-// ГЛАВНАЯ ФУНКЦИЯ
+// ГЛАВНАЯ ФУНКЦИЯ — ВСЁ ВНУТРЬ!
 std::string solveQuadratic(double a, double b, double c) {
-    if (std::isnan(a) || std::isnan(b) || std::isnan(c)) {
-        throw std::invalid_argument("Invalid input");
+    // ← ПЕРЕМЕСТИ СЮДА (NaN + Inf одним махом)
+    if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c)) {
+        throw std::invalid_argument("Коэффициенты должны быть конечными числами");
     }
 
     const double eps = 1e-12;
@@ -87,7 +85,7 @@ std::string solveQuadratic(double a, double b, double c) {
 
     double D = b * b - 4 * a * c;
     if (D > eps) {
-        return solveTwoRealRoots(a, b, c, D);  // ← ПЕРЕДАЁМ c
+        return solveTwoRealRoots(a, b, c, D);
     }
     return solveOtherRoots(a, b, D);
 }
