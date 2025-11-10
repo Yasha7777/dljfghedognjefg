@@ -20,7 +20,8 @@ test:
     - mkdir -p coverage
     - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary
     - gcovr -r . --filter app/solve_quadratic.cpp --xml-pretty -o coverage/coverage.xml
-    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/index.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/details.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --html -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
     paths:
