@@ -18,6 +18,7 @@ test:
     - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
+    - gcovr -r .--filter app/solve_quadratic.cpp 
     - gcovr -r . --print-summary
     - gcovr -r . --xml-pretty -o coverage/coverage.xml  # ← ФИКС
     - gcovr -r . --html-details -o coverage/index.html
