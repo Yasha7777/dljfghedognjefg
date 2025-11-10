@@ -9,41 +9,23 @@ test:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get install -y build-essential cmake gcovr libgtest-dev
-    # Сборка и установка gtest из исходников (часто нужно в Ubuntu)
-    - cd /usr/src/gtest && cmake CMakeLists.txt && make && cp *.a /usr/lib
-    - cd /usr/src/gtest && g++ -I. -pthread -c src/gtest-all.cc && ar rv libgtest_main.a gtest-all.o && cp *.a /usr/lib
+    - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
   script:
     - mkdir -p build
     - cd build
     - cmake .. -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
-    # Запуск тестов из build/tests — где лежит бинарник
-    - cd tests
-    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
-    # Возврат в build/ для корректного поиска .gcda и исходников
-    - cd "${CI_PROJECT_DIR}/build"
+    - ./tests/quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
+    - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
-    # gcovr: --root .. — исходники в ../app/, .gcda в ./tests/
-    - gcovr -r .. \
-            --filter "app/solve_quadratic.cpp" \
-            --branches \
-            --print-summary
-    - gcovr -r .. \
-            --filter "app/solve_quadratic.cpp" \
-            --xml-pretty \
-            -o coverage/coverage.xml
-    - gcovr -r .. \
-            --filter "app/solve_quadratic.cpp" \
-            --html-details \
-            -o coverage/details.html
-    - gcovr -r .. \
-            --filter "app/solve_quadratic.cpp" \
-            --html \
-            -o coverage/index.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary
+    - gcovr -r . --filter app/solve_quadratic.cpp --xml-pretty -o coverage/coverage.xml
+    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/details.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --html -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
     paths:
-      - build/coverage/        # ← ВАЖНО: coverage создаётся в build/
+      - coverage/
       - "*.log"
     when: always
     expire_in: 1 week
