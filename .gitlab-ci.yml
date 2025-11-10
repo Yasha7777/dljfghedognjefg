@@ -1,17 +1,15 @@
 
 stages:
 
-  - build
-
   - test
 
   - deploy
 
-# === BUILD ===
+# === TEST (build + run + coverage) ===
 
-build:
+test:
 
-  stage: build
+  stage: test
 
   image: ubuntu:22.04
 
@@ -23,7 +21,7 @@ build:
 
     - apt-get update -y
 
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc  # ← gcc!
 
     - pip install cppcheck-codequality
 
@@ -39,43 +37,7 @@ build:
 
     - make -j$(nproc)
 
-    - ls -la tests/ || echo "No tests dir"
-
-  artifacts:
-
-    paths:
-
-      - build/
-
-    when: always
-
-    expire_in: 1 week
-
-# === TEST ===
-
-test:
-
-  stage: test
-
-  image: ubuntu:22.04
-
-  dependencies:
-
-    - build
-
-  allow_failure: true
-
-  before_script:
-
-    - export DEBIAN_FRONTEND=noninteractive
-
-    - apt-get update -y
-
-    - apt-get install -y gcovr
-
-  script:
-
-    - cd build/tests
+    - cd tests
 
     - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
 
@@ -105,7 +67,7 @@ test:
 
     expire_in: 1 week
 
-# === CPPCHECK ===
+# === CPPCHECK, CLANG_TIDY, SONAR, PAGES — без изменений (копипасть твои) ===
 
 cppcheck:
 
@@ -143,8 +105,6 @@ cppcheck:
 
     expire_in: 1 week
 
-# === CLANG-TIDY ===
-
 clang_tidy:
 
   stage: test
@@ -162,8 +122,6 @@ clang_tidy:
       - clang-tidy.txt
 
     expire_in: 1 week
-
-# === SONAR ===
 
 export_sonar:
 
@@ -208,8 +166,6 @@ export_sonar:
     - merge_requests
 
     - main
-
-# === PAGES ===
 
 pages:
 
