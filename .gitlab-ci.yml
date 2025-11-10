@@ -11,21 +11,20 @@ test:
     - apt-get update -y
     - apt-get install -y build-essential cmake gcovr
   script:
-  - mkdir -p build
-  - cd build
-  - cmake ..
-  - make -j$(nproc)
-  - cd tests
-  - ./runTests 2>&1 | tee "${CI_PROJECT_DIR}/runTests.log" || true
-  - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log" || true
-  - ./quadratic_output_tests 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_output_tests.log" || true
-  - cd "${CI_PROJECT_DIR}"
-  - mkdir -p coverage
-
-  # Покрытие: только solve_quadratic.cpp
-  - gcovr -r . --filter app/solve_quadratic.cpp --print-summary
-  - gcovr -r . --filter app/solve_quadratic.cpp --xml -o coverage/coverage.xml
-  - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/index.html
+    - mkdir -p build
+    - cd build
+    - cmake .. -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+    - make -j$(nproc)
+    - cd tests
+    - ./runTests 2>&1 | tee "${CI_PROJECT_DIR}/runTests.log"
+    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
+    - ./quadratic_output_tests 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_output_tests.log"
+    - cd "${CI_PROJECT_DIR}"
+    - mkdir -p coverage
+    # Покрытие: ВЕСЬ app/ (main + solve_quadratic)
+    - gcovr -r . --print-summary
+    - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
+    - gcovr --html-details -r . -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
     paths:
