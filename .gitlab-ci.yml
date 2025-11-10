@@ -2,7 +2,6 @@ stages:
   - test
   - deploy
 
-# === ЕДИНЫЙ TEST JOB (сборка + тесты + покрытие) ===
 test:
   stage: test
   image: ubuntu:22.04
@@ -16,21 +15,19 @@ test:
     - cmake .. -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
     - cd tests
-    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"  # ← ТОЛЬКО ЭТО
+    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
     - gcovr -r . --print-summary
     - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
     - gcovr --html-details -r . -o coverage/index.html
-    coverage: '/TOTAL.*\s+(\d+)%/'
+  coverage: '/TOTAL.*\s+(\d+)%/'  # ← ВЫНЕСЛИ СЮДА
   artifacts:
     paths:
       - coverage/
       - "*.log"
     when: always
     expire_in: 1 week
-
-# === ОСТАЛЬНЫЕ JOBS (cppcheck, clang_tidy, sonar, pages) — без изменений ===
 
 cppcheck:
   stage: test
@@ -41,9 +38,7 @@ cppcheck:
     - apt-get install -y python3-pip cppcheck
     - pip install cppcheck-codequality
   script:
-    - ls -la app/ tests/ || echo "No source dirs"
-    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml 
-    - cat cppcheck.xml || echo "EMPTY XML"
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
