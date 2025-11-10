@@ -19,8 +19,8 @@ test:
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
     - gcovr -r . --print-summary
-    - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
-    - gcovr --html-details -r . -o coverage/index.html
+    - gcovr -r . --xml-pretty -o coverage/coverage.xml  # ← ФИКС
+    - gcovr -r . --html-details -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'  # ← ВЫНЕСЛИ СЮДА
   artifacts:
     paths:
