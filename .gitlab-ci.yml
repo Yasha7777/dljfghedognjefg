@@ -5,7 +5,7 @@ stages:
 
   - deploy
 
-# === TEST (build + run + coverage) ===
+# === TEST (build + run + coverage в одном контейнере) ===
 
 test:
 
@@ -21,7 +21,7 @@ test:
 
     - apt-get update -y
 
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc  # ← gcc!
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc  # ← gcc для gcov!
 
     - pip install cppcheck-codequality
 
@@ -45,13 +45,13 @@ test:
 
     - mkdir -p coverage
 
-    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary --exclude-unreachable-branches
+    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary --exclude-unreachable-branches  # ← игнор stdlib!
 
-    - gcovr -r . --filter app/solve_quadratic.cpp --cobertura-pretty -o coverage/coverage.xml
+    - gcovr -r . --filter app/solve_quadratic.cpp --cobertura-pretty --exclude-unreachable-branches -o coverage/coverage.xml  # ← Sonar-ready
 
-    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/details.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --html-details --exclude-unreachable-branches -o coverage/details.html
 
-    - gcovr -r . --filter app/solve_quadratic.cpp --html -o coverage/index.html
+    - gcovr -r . --filter app/solve_quadratic.cpp --html --exclude-unreachable-branches -o coverage/index.html
 
   coverage: '/TOTAL.*\s+(\d+)%/'
 
@@ -67,7 +67,7 @@ test:
 
     expire_in: 1 week
 
-# === CPPCHECK, CLANG_TIDY, SONAR, PAGES — без изменений (копипасть твои) ===
+# === CPPCHECK ===
 
 cppcheck:
 
@@ -105,6 +105,8 @@ cppcheck:
 
     expire_in: 1 week
 
+# === CLANG-TIDY ===
+
 clang_tidy:
 
   stage: test
@@ -122,6 +124,8 @@ clang_tidy:
       - clang-tidy.txt
 
     expire_in: 1 week
+
+# === SONAR ===
 
 export_sonar:
 
@@ -166,6 +170,8 @@ export_sonar:
     - merge_requests
 
     - main
+
+# === PAGES ===
 
 pages:
 
