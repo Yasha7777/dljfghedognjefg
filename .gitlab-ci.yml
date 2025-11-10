@@ -9,7 +9,7 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y build-essential cmake gcovr
+    - apt-get install -y build-essential cmake gcovr libgtest-dev libgmock-dev
   script:
     - mkdir -p build
     - cd build
@@ -21,7 +21,6 @@ test:
     - ./quadratic_output_tests 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_output_tests.log"
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
-    # Покрытие: ВЕСЬ app/ (main + solve_quadratic)
     - gcovr -r . --print-summary
     - gcovr --cobertura-pretty -r . -o coverage/coverage.xml
     - gcovr --html-details -r . -o coverage/index.html
