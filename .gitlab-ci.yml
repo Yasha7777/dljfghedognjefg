@@ -53,7 +53,7 @@ clang_tidy:
   stage: test
   image: xianpengshen/clang-tools:19
   script:
-    - ./clang-tidy.sh || true
+    - ./clang-tidy.sh
   artifacts:
     paths:
       - clang-tidy.txt
@@ -89,7 +89,7 @@ pages:
     - test
   script:
     - mkdir -p public
-    - cp -r coverage/* public/ || true
+    - cp -r coverage/* public/
   artifacts:
     paths:
       - public
