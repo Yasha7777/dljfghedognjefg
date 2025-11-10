@@ -58,3 +58,14 @@ TEST(QuadraticFileTests, InvalidInput) {
     EXPECT_THROW(solveQuadratic(1, ninf, 1), std::invalid_argument);
     EXPECT_THROW(solveQuadratic(1, 1, ninf), std::invalid_argument);
 }
+
+TEST(QuadraticBranchTests, QNearZeroActivatesFallbackBranch) {
+    const double delta = 1e-13;    // МЕНЬШЕ 1e-12!
+    double a = 1.0;
+    double b = 0.0;
+    double c = -(delta * delta);   // = -1e-26
+
+    std::string result = solveQuadratic(a, b, c);
+
+    EXPECT_NE(result.find("Два действительных корня"), std::string::npos);
+}
