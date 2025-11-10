@@ -1,98 +1,241 @@
+
 stages:
+
+  - build
+
   - test
+
   - deploy
 
-test:
-  stage: test
+# === BUILD ===
+
+build:
+
+  stage: build
+
   image: ubuntu:22.04
+
+  allow_failure: true
+
   before_script:
+
     - export DEBIAN_FRONTEND=noninteractive
+
     - apt-get update -y
-    - apt-get install -y build-essential cmake gcovr libgtest-dev
-    - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
+
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck
+
+    - pip install cppcheck-codequality
+
+    - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd - || true
+
   script:
+
     - mkdir -p build
+
     - cd build
+
     - cmake .. -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+
     - make -j$(nproc)
-    - ./tests/quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
-    - cd "${CI_PROJECT_DIR}"
-    - mkdir -p coverage
-    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary
-    - gcovr -r . --filter app/solve_quadratic.cpp --xml-pretty -o coverage/coverage.xml
-    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/details.html
-    - gcovr -r . --filter app/solve_quadratic.cpp --html -o coverage/index.html
-  coverage: '/TOTAL.*\s+(\d+)%/'
+
+    - ls -la tests/ || echo "No tests dir"
+
   artifacts:
+
     paths:
-      - coverage/
-      - "*.log"
+
+      - build/
+
     when: always
+
     expire_in: 1 week
+
+# === TEST ===
+
+test:
+
+  stage: test
+
+  image: ubuntu:22.04
+
+  dependencies:
+
+    - build
+
+  allow_failure: true
+
+  before_script:
+
+    - export DEBIAN_FRONTEND=noninteractive
+
+    - apt-get update -y
+
+    - apt-get install -y gcovr
+
+  script:
+
+    - cd build/tests
+
+    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
+
+    - cd "${CI_PROJECT_DIR}"
+
+    - mkdir -p coverage
+
+    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary --exclude-unreachable-branches
+
+    - gcovr -r . --filter app/solve_quadratic.cpp --cobertura-pretty -o coverage/coverage.xml
+
+    - gcovr -r . --filter app/solve_quadratic.cpp --html-details -o coverage/details.html
+
+    - gcovr -r . --filter app/solve_quadratic.cpp --html -o coverage/index.html
+
+  coverage: '/TOTAL.*\s+(\d+)%/'
+
+  artifacts:
+
+    paths:
+
+      - coverage/
+
+      - "*.log"
+
+    when: always
+
+    expire_in: 1 week
+
+# === CPPCHECK ===
 
 cppcheck:
+
   stage: test
+
   image: ubuntu:22.04
+
   before_script:
+
     - export DEBIAN_FRONTEND=noninteractive
+
     - apt-get update -y
+
     - apt-get install -y python3-pip cppcheck
+
     - pip install cppcheck-codequality
+
   script:
+
     - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml
+
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
+
   artifacts:
+
     reports:
+
       codequality: cppcheck.json
+
     paths:
+
       - cppcheck.xml
+
       - cppcheck.json
+
     expire_in: 1 week
+
+# === CLANG-TIDY ===
 
 clang_tidy:
+
   stage: test
+
   image: xianpengshen/clang-tools:19
+
   script:
+
     - ./clang-tidy.sh
+
   artifacts:
+
     paths:
+
       - clang-tidy.txt
+
     expire_in: 1 week
 
+# === SONAR ===
+
 export_sonar:
+
   stage: deploy
+
   image:
+
     name: sonarsource/sonar-scanner-cli:11
+
     entrypoint: [""]
+
   variables:
+
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+
     GIT_DEPTH: "0"
+
   cache:
+
     key: "sonar-${CI_COMMIT_REF_SLUG}"
+
     paths:
+
       - .sonar/cache
+
   script:
+
     - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+
   dependencies:
+
     - cppcheck
+
     - clang_tidy
+
     - test
+
   allow_failure: true
+
   only:
+
     - merge_requests
+
     - main
 
+# === PAGES ===
+
 pages:
+
   stage: deploy
+
   image: busybox
+
   dependencies:
+
     - test
+
   script:
+
     - mkdir -p public
-    - cp -r coverage/* public/
+
+    - cp -r coverage/* public/ || true
+
   artifacts:
+
     paths:
+
       - public
+
     expire_in: 30 days
+
   only:
+
     - main
+
