@@ -5,6 +5,10 @@
 #include <iomanip>
 #include <algorithm>
 
+if (!std::isfinite(a) || !std::isfinite(b) || !std::isfinite(c)) {
+    throw std::invalid_argument("Коэффициенты должны быть конечными числами");
+}
+
 std::string formatNumber(double x) {
     std::ostringstream out;
     if (std::abs(std::floor(x) - x) < 1e-12) {
