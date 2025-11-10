@@ -2,6 +2,8 @@
 #include <fstream>
 #include <string>
 #include <iostream>
+#include <limits>         // ← ДОБАВЬ ЭТО
+#include <stdexcept>      // ← Для std::invalid_argument
 #include "test_quadratic.h"
 #include "../app/solve_quadratic.h"
 
@@ -26,7 +28,7 @@ TEST(QuadraticFileTests, FileInput) {
         std::cout << "Тест номер " << testNumber << "\n";
         std::cout << "Входные данные: a=" << tc.a << ", b=" << tc.b << ", c=" << tc.c << "\n";
         std::cout << "Ожидалось:\n" << tc.expected;
-        
+       
         std::string result = solveQuadratic(tc.a, tc.b, tc.c);
         bool testPassed = (result == tc.expected);
         std::cout << "Итог: " << (testPassed ? "Все ок" : "Не все ок") << "\n";
@@ -36,4 +38,17 @@ TEST(QuadraticFileTests, FileInput) {
     }
 
     fin.close();
+}
+
+// NaN/Inf тесты (файл не ловит NaN)
+TEST(QuadraticFileTests, InvalidInput) {
+    double nan = std::numeric_limits<double>::quiet_NaN();
+    double inf = std::numeric_limits<double>::infinity();
+
+    EXPECT_THROW(solveQuadratic(nan, 1, 1), std::invalid_argument);
+    EXPECT_THROW(solveQuadratic(1, nan, 1), std::invalid_argument);
+    EXPECT_THROW(solveQuadratic(1, 1, nan), std::invalid_argument);
+    EXPECT_THROW(solveQuadratic(inf, 1, 1), std::invalid_argument);
+    EXPECT_THROW(solveQuadratic(1, inf, 1), std::invalid_argument);
+    EXPECT_THROW(solveQuadratic(1, 1, inf), std::invalid_argument);
 }
