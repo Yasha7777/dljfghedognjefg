@@ -32,8 +32,8 @@ test:
     - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend
 
     # 4️⃣ gcovr — отчёты только по линиям (line coverage)
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty -o coverage/coverage.xml
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html -o coverage/index.html
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --no-branch-coverage --xml-pretty -o coverage/coverage.xml
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --no-branch-coverage --html -o coverage/index.html
 
     # 5️⃣ Сводка в лог
     - lcov --list coverage/filtered.info
