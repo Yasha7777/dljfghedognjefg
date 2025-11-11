@@ -81,16 +81,6 @@ static std::string solveOtherRoots(double a, double b, double D) {
         return out.str();
     }
 
-    // Комплексные корни: D < 0
-    double realPart = -b / (2 * a);
-    double imagPart = std::sqrt(-D) / (2 * std::fabs(a));  // ✅ std::sqrt(-D), не sqrtD
-    if (std::fabs(realPart) < eps) realPart = 0.0;
-
-    out << std::fixed << std::setprecision(12);
-    out << "Комплексные корни:\n";
-    out << "x1 = " << realPart << " + " << imagPart << "i\n";
-    out << "x2 = " << realPart << " - " << imagPart << "i\n";
-    return out.str();
 }
 
 // Главная функция
