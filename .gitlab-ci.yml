@@ -14,7 +14,7 @@ test:
     # Сборка GTest
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
   script:
-    # 1️⃣ Сборка проекта с покрытием
+    # 1️⃣ Сборка проекта с флагами покрытия
     - mkdir -p build
     - cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
@@ -31,20 +31,21 @@ test:
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
     - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend --show-details
 
-    # 4️⃣ Отчёты через gcovr (XML/HTML для GitLab и Sonar)
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty --exclude-unreachable-branches -o coverage/coverage.xml
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html-details --exclude-unreachable-branches -o coverage/details.html
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html --exclude-unreachable-branches -o coverage/index.html
+    # 4️⃣ gcovr — отчёты только по строкам (без ветвей)
+    - gcovr -r . \
+        --filter 'app/solve_quadratic\.cpp' \
+        --exclude 'tests/.*' \
+        --xml-pretty \
+        -o coverage/coverage.xml
 
-    # 5️⃣ Отображение сводки
+    - gcovr -r . \
+        --filter 'app/solve_quadratic\.cpp' \
+        --exclude 'tests/.*' \
+        --html \
+        -o coverage/index.html
+
+    # 5️⃣ Сводка
     - lcov --list coverage/filtered.info
-  coverage: '/lines\.*:\s*(\d+.\d+)%/'
-  artifacts:
-    paths:
-      - coverage/
-      - "*.log"
-    when: always
-    expire_in: 1 week
 
   coverage: '/lines\.*:\s*(\d+.\d+)%/'
   artifacts:
@@ -53,21 +54,7 @@ test:
       - "*.log"
     when: always
     expire_in: 1 week
-  coverage: '/TOTAL.*\s+(\d+)%/'
-  artifacts:
-    paths:
-      - coverage/
-      - "*.log"
-    when: always
-    expire_in: 1 week
 
-  coverage: '/TOTAL.*\s+(\d+)%/'
-  artifacts:
-    paths:
-      - coverage/
-      - "*.log"
-    when: always
-    expire_in: 1 week
 
 cppcheck:
   stage: test
