@@ -9,39 +9,49 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck g++
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc g++
     - pip install cppcheck-codequality
     # Сборка GTest
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
+
   script:
-    # 1️⃣ Сборка проекта с флагами покрытия
+    # 1️⃣ Очистка старого покрытия
+    - find . -name "*.gcda" -delete
+    - find . -name "*.gcov" -delete
+
+    # 2️⃣ Сборка проекта с флагами coverage
     - mkdir -p build
     - cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
 
-    # 2️⃣ Запуск тестов
+    # 3️⃣ Запуск тестов (генерация .gcda)
     - cd tests
     - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
     - cd "${CI_PROJECT_DIR}"
 
-    # 3️⃣ Очистка старых данных gcov
-    - find . -name "*.gcda" -delete
-    - find . -name "*.gcov" -delete
-
-    # 4️⃣ Сбор покрытия через lcov
+    # 4️⃣ LCOV — сбор и фильтрация покрытия
     - mkdir -p coverage
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
 
-    # 5️⃣ HTML отчёт (index.html)
+    # 5️⃣ Генерация HTML-отчёта
     - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend
 
-    # 6️⃣ XML отчёт только по Lines для Sonar
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty -o coverage/coverage.xml
+    # 6️⃣ Gcovr — Line Coverage (без ветвей) для Sonar / coverage.xml
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --lines-covered-only --xml-pretty -o coverage/coverage.xml
 
-    # 7️⃣ Сводка в лог
+    # 7️⃣ Просмотр сводки в лог
     - lcov --list coverage/filtered.info
+
+  coverage: '/lines\.*:\s*(\d+.\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
+
 
   coverage: '/lines\.*:\s*(\d+.\d+)%/'
   artifacts:
