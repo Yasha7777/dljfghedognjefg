@@ -9,7 +9,7 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc g++
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck g++
     - pip install cppcheck-codequality
     # Сборка GTest
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
@@ -17,7 +17,7 @@ test:
     # 1️⃣ Сборка проекта с флагами покрытия
     - mkdir -p build
     - cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug
     - make -j$(nproc)
 
     # 2️⃣ Запуск тестов
@@ -25,19 +25,32 @@ test:
     - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
     - cd "${CI_PROJECT_DIR}"
 
-    # 3️⃣ Сбор покрытия через lcov
+    # 3️⃣ Очистка старых данных gcov
+    - find . -name "*.gcda" -delete
+    - find . -name "*.gcov" -delete
+
+    # 4️⃣ Сбор покрытия через lcov
     - mkdir -p coverage
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
+
+    # 5️⃣ HTML отчёт (index.html)
     - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend
 
-    # 4️⃣ gcovr — отчёты только по линиям (line coverage)
+    # 6️⃣ XML отчёт только по Lines для Sonar
     - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty -o coverage/coverage.xml
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html -o coverage/index.html
 
-
-    # 5️⃣ Сводка в лог
+    # 7️⃣ Сводка в лог
     - lcov --list coverage/filtered.info
+
+  coverage: '/lines\.*:\s*(\d+.\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
+
 
   coverage: '/lines\.*:\s*(\d+.\d+)%/'
   artifacts:
