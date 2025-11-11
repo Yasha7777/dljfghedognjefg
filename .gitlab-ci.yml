@@ -21,33 +21,18 @@ test:
     - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
-    - gcovr -r .
-        --filter 'app/solve_quadratic\.cpp' \
-        --exclude 'tests/.*' \
-        --branches \
-        --print-summary \
-        --exclude-unreachable-branches
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --branches --print-summary --exclude-unreachable-branches
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty --exclude-unreachable-branches -o coverage/coverage.xml
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html-details --exclude-unreachable-branches -o coverage/details.html
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html --exclude-unreachable-branches -o coverage/index.html
+  coverage: '/TOTAL.*\s+(\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
 
-    - gcovr -r .
-        --filter 'app/solve_quadratic\.cpp' \
-        --exclude 'tests/.*' \
-        --xml-pretty \
-        --exclude-unreachable-branches \
-        -o coverage/coverage.xml
-
-    - gcovr -r .
-        --filter 'app/solve_quadratic\.cpp' \
-        --exclude 'tests/.*' \
-        --html-details \
-        --exclude-unreachable-branches \
-        -o coverage/details.html
-
-    - gcovr -r .
-        --filter 'app/solve_quadratic\.cpp' \
-        --exclude 'tests/.*' \
-        --html \
-        --exclude-unreachable-branches \
-        -o coverage/index.html
   coverage: '/TOTAL.*\s+(\d+)%/'
   artifacts:
     paths:
