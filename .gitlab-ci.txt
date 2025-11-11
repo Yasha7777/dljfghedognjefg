@@ -1,0 +1,142 @@
+stages:
+  - test
+  - deploy
+
+# === TEST (build + run + coverage) ===
+test:
+  stage: test
+  image: ubuntu:22.04
+  before_script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -y
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip cppcheck gcc
+    - pip install cppcheck-codequality
+    - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
+  script:
+    - mkdir -p build
+    - cd build
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug  # ← убрали глобальный --coverage (он должен быть в CMakeLists.txt)
+    - make -j$(nproc)
+    - cd tests
+    - ./quadratic_file_test 2>&1 | tee "${CI_PROJECT_DIR}/quadratic_file_test.log"
+    - cd "${CI_PROJECT_DIR}"
+    
+    # === Сбор и фильтрация покрытия через lcov ===
+    - mkdir -p coverage
+    # 1. Захват всех .gcda
+    - lcov --capture --directory . --output-file coverage/total.info
+    # 2. Удаляем всё, кроме app/solve_quadratic.cpp
+    - lcov --extract coverage/total.info '*/app/solve_quadratic.cpp' --output-file coverage/filtered.info
+    #    (альтернатива: --remove с масками, но --extract точнее)
+    # 3. Генерация HTML-отчёта
+    - genhtml coverage/filtered.info --output-directory coverage/html --title "Coverage Report" --legend
+    # 4. Для GitLab/Sonar — генерируем coverage.xml (Cobertura) через gcovr (он лучше это делает)
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --xml-pretty --exclude-unreachable-branches -o coverage/coverage.xml
+    
+    # 5. Вывод summary в лог (опционально — можно убрать)
+    - lcov --list coverage/filtered.info
+  coverage: '/lines\.*:\s*(\d+.\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
+  coverage: '/TOTAL.*\s+(\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
+
+  coverage: '/TOTAL.*\s+(\d+)%/'
+  artifacts:
+    paths:
+      - coverage/
+      - "*.log"
+    when: always
+    expire_in: 1 week
+
+cppcheck:
+  stage: test
+  image: ubuntu:22.04
+  before_script:
+    - export DEBIAN_FRONTEND=noninteractive
+    - apt-get update -y
+    - apt-get install -y python3-pip cppcheck
+    - pip install cppcheck-codequality
+  script:
+    - ls -la app/ tests/ || echo "No source dirs"
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml 
+    - cat cppcheck.xml || echo "EMPTY XML"
+    - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
+  artifacts:
+    reports:
+      codequality: cppcheck.json
+    paths:
+      - cppcheck.xml
+      - cppcheck.json
+    expire_in: 1 week
+
+clang_tidy:
+  stage: test
+  image: xianpengshen/clang-tools:19
+  script:
+    - ./clang-tidy.sh || true
+  artifacts:
+    paths:
+      - clang-tidy.txt
+    expire_in: 1 week
+
+
+# === CLANG-TIDY ===
+clang_tidy:
+  stage: test
+  image: xianpengshen/clang-tools:19
+  script:
+    - ./clang-tidy.sh
+  artifacts:
+    paths:
+      - clang-tidy.txt
+    expire_in: 1 week
+
+# === SONAR ===
+export_sonar:
+  stage: deploy
+  image:
+    name: sonarsource/sonar-scanner-cli:11
+    entrypoint: [""]
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: "sonar-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - .sonar/cache
+  script:
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+  dependencies:
+    - cppcheck
+    - clang_tidy
+    - test
+  allow_failure: true
+  only:
+    - merge_requests
+    - main
+
+# === PAGES ===
+pages:
+  stage: deploy
+  image: busybox
+  dependencies:
+    - test
+  script:
+    - mkdir -p public
+    - cp -r coverage/* public/
+  artifacts:
+    paths:
+      - public
+    expire_in: 30 days
+  only:
+    - main
