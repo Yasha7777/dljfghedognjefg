@@ -16,6 +16,3 @@ target_link_libraries(quad quad_lib)
 # === ПОКРЫТИЕ: флаги для генерации .gcno/.gcda ===
 target_compile_options(quad_lib PRIVATE --coverage)
 target_link_options(quad_lib PRIVATE --coverage)
-
-target_compile_options(quad PRIVATE --coverage)
-target_link_options(quad PRIVATE --coverage)

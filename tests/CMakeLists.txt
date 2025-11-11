@@ -7,29 +7,30 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 enable_testing()
 
-# Подключаем GTest правильно
+# Подключаем GTest
 find_package(GTest REQUIRED)
 
+# Добавляем include-путь к app/, чтобы найти solve_quadratic.h и т.п.
 include_directories(${CMAKE_SOURCE_DIR}/app)
 
-function(setup_coverage target_name)
-    target_compile_options(${target_name} PRIVATE --coverage -g -O0)
-    target_link_options(${target_name} PRIVATE --coverage)
-endfunction()
-
+# Определяем макрос с путём к тестам (для доступа к файлам данных в тестах)
 add_definitions(-DTESTS_DIR="${CMAKE_CURRENT_SOURCE_DIR}")
 
+# Заголовки (если используются)
 set(TEST_HEADERS test_quadratic.h)
 
-# --- quadratic_file_test ---
+# --- Сборка теста ---
 add_executable(quadratic_file_test quadratic_file_test.cpp ${TEST_HEADERS})
-target_link_libraries(quadratic_file_test 
-    PRIVATE 
-        quad_lib 
-        GTest::gtest 
-        GTest::gtest_main 
+
+target_link_libraries(quadratic_file_test
+    PRIVATE
+        quad_lib          # ваша библиотека — уже проинструментирована в app/CMakeLists.txt
+        GTest::gtest
+        GTest::gtest_main
         pthread
-        gcov
 )
-setup_coverage(quadratic_file_test)
+
+# ❗ НЕ вызываем setup_coverage — покрытие берётся из quad_lib автоматически
+# ❗ НЕ линкуем gcov явно — --coverage (в quad_lib) тянет libgcov при линковке
+
 add_test(NAME quadratic_file_test COMMAND quadratic_file_test)
