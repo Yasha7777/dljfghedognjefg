@@ -65,40 +65,36 @@ test:
 # === CPPCHECK ===
 
 cppcheck:
-
   stage: test
-
   image: ubuntu:22.04
-
   before_script:
-
     - export DEBIAN_FRONTEND=noninteractive
-
     - apt-get update -y
-
     - apt-get install -y python3-pip cppcheck
-
     - pip install cppcheck-codequality
-
   script:
-
-    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml
-
+    - ls -la app/ tests/ || echo "No source dirs"
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml 
+    - cat cppcheck.xml || echo "EMPTY XML"
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
-
   artifacts:
-
     reports:
-
       codequality: cppcheck.json
-
     paths:
-
       - cppcheck.xml
-
       - cppcheck.json
-
     expire_in: 1 week
+
+clang_tidy:
+  stage: test
+  image: xianpengshen/clang-tools:19
+  script:
+    - ./clang-tidy.sh || true
+  artifacts:
+    paths:
+      - clang-tidy.txt
+    expire_in: 1 week
+
 
 # === CLANG-TIDY ===
 
