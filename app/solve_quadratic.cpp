@@ -11,7 +11,7 @@ static std::string formatNumber(double x) {
     if (std::fabs(x) < eps) x = 0.0; // убираем -0.000000
     std::ostringstream out;
     if (std::fabs(std::floor(x) - x) < eps) {
-        // если число целое
+        // если число целое (в пределах eps)
         out << static_cast<long long>(std::llround(x));
     } else {
         // если нецелое, выводим до 6 знаков
@@ -35,22 +35,33 @@ static std::string solveLinear(double b, double c) {
     return out.str();
 }
 
-// 2. Два действительных корня
+// 2. Два действительных корня — УСТОЙЧИВЫЙ МЕТОД
 static std::string solveTwoRealRoots(double a, double b, double c, double D) {
     const double eps = 1e-12;
-    double sqrtD = std::sqrt(D);
-    // В solveTwoRealRoots:
-    double sqrtD = std::sqrt(D);
+    double sqrtD = std::sqrt(D);  // ✅ только ОДНО объявление
+
     double x1, x2;
+
+    // Защита от потери точности при вычитании близких чисел
     if (b >= 0) {
         x1 = (-b - sqrtD) / (2 * a);
-        x2 = (2 * c) / (-b - sqrtD);
-    } else {
+        // Избегаем деления на маленькое число: если знаменатель ≈ 0 — используем альтернативу
+        double denom = -b - sqrtD;
+        if (std::fabs(denom) < eps) {
+            x2 = (-b + sqrtD) / (2 * a);
+        } else {
+            x2 = (2 * c) / denom;
+        }
+    } else { // b < 0
         x1 = (2 * c) / (-b + sqrtD);
+        double denom = -b + sqrtD;
+        if (std::fabs(denom) < eps) {
+            x1 = (-b - sqrtD) / (2 * a);
+        }
         x2 = (-b + sqrtD) / (2 * a);
     }
-    if (x1 > x2) std::swap(x1, x2);
-        if (x1 > x2) std::swap(x1, x2);
+
+    if (x1 > x2) std::swap(x1, x2);  // ✅ только ОДИН swap
 
     std::ostringstream out;
     out << "Два действительных корня:\n";
@@ -70,8 +81,9 @@ static std::string solveOtherRoots(double a, double b, double D) {
         return out.str();
     }
 
+    // Комплексные корни: D < 0
     double realPart = -b / (2 * a);
-    double imagPart = std::sqrt(-D) / (2 * std::fabs(a));
+    double imagPart = std::sqrt(-D) / (2 * std::fabs(a));  // ✅ std::sqrt(-D), не sqrtD
     if (std::fabs(realPart) < eps) realPart = 0.0;
 
     out << std::fixed << std::setprecision(12);
