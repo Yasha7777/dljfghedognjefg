@@ -44,15 +44,10 @@ test:
     - cd "${CI_PROJECT_DIR}"
 
     - mkdir -p coverage
-
-    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary --exclude-unreachable-branches  # ← игнор stdlib!
-
-    - gcovr -r . --filter app/solve_quadratic.cpp --cobertura-pretty --exclude-unreachable-branches -o coverage/coverage.xml  # ← Sonar-ready
-
+    - gcovr -r . --filter app/solve_quadratic.cpp --branches --print-summary --exclude-unreachable-branches
+    - gcovr -r . --filter app/solve_quadratic.cpp --xml-pretty --exclude-unreachable-branches -o coverage/coverage.xml  # ← ФИКС!
     - gcovr -r . --filter app/solve_quadratic.cpp --html-details --exclude-unreachable-branches -o coverage/details.html
-
     - gcovr -r . --filter app/solve_quadratic.cpp --html --exclude-unreachable-branches -o coverage/index.html
-
   coverage: '/TOTAL.*\s+(\d+)%/'
 
   artifacts:
