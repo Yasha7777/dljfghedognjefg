@@ -39,7 +39,7 @@ test:
     - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend
 
     # 6️⃣ Gcovr — Line Coverage (без ветвей) для Sonar / coverage.xml
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --lines-covered-only --xml-pretty -o coverage/coverage.xml
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty -o coverage/coverage.xml
 
     # 7️⃣ Просмотр сводки в лог
     - lcov --list coverage/filtered.info
