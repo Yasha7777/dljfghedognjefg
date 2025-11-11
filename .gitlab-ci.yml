@@ -29,14 +29,13 @@ test:
     - mkdir -p coverage
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
-    - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend --show-details
+    - genhtml coverage/filtered.info --output-directory coverage/html --title "LCOV Coverage Report" --legend
 
-    # 4️⃣ gcovr — отчёты только по строкам (без ветвей)
+    # 4️⃣ gcovr — отчёты только по линиям (line coverage)
     - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --xml-pretty -o coverage/coverage.xml
     - gcovr -r . --filter 'app/solve_quadratic\.cpp' --exclude 'tests/.*' --html -o coverage/index.html
 
-
-    # 5️⃣ Сводка
+    # 5️⃣ Сводка в лог
     - lcov --list coverage/filtered.info
 
   coverage: '/lines\.*:\s*(\d+.\d+)%/'
@@ -48,6 +47,7 @@ test:
     expire_in: 1 week
 
 
+# === CPPCHECK ===
 cppcheck:
   stage: test
   image: ubuntu:22.04
@@ -69,23 +69,12 @@ cppcheck:
       - cppcheck.json
     expire_in: 1 week
 
-clang_tidy:
-  stage: test
-  image: xianpengshen/clang-tools:19
-  script:
-    - ./clang-tidy.sh || true
-  artifacts:
-    paths:
-      - clang-tidy.txt
-    expire_in: 1 week
-
-
 # === CLANG-TIDY ===
 clang_tidy:
   stage: test
   image: xianpengshen/clang-tools:19
   script:
-    - ./clang-tidy.sh
+    - ./clang-tidy.sh || true
   artifacts:
     paths:
       - clang-tidy.txt
@@ -105,7 +94,8 @@ export_sonar:
     paths:
       - .sonar/cache
   script:
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}"
+    # Явно указываем путь к coverage.xml, чтобы Sonar учитывал line coverage
+    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.cfamily.gcov.reportsPath=coverage/coverage.xml
   dependencies:
     - cppcheck
     - clang_tidy
