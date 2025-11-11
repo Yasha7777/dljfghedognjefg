@@ -9,10 +9,12 @@ add_definitions("-Wall -Wextra -Wpedantic -Weffc++ -Wconversion -Wunreachable-co
 # Библиотека с основной логикой
 add_library(quad_lib solve_quadratic.cpp)
 
+# Флаги покрытия
+target_compile_options(quad_lib PRIVATE --coverage)
+target_link_libraries(quad_lib PUBLIC --coverage)  # <-- PUBLIC, чтобы исполняемые файлы получили линковку
+
 # Основное приложение
 add_executable(quad main.cpp)
-target_link_libraries(quad quad_lib)
-
-# === ПОКРЫТИЕ: флаги для генерации .gcno/.gcda ===
-target_compile_options(quad_lib PRIVATE --coverage)
-target_link_options(quad_lib PRIVATE --coverage)
+target_link_libraries(quad
+    PRIVATE quad_lib
+)

@@ -24,13 +24,10 @@ add_executable(quadratic_file_test quadratic_file_test.cpp ${TEST_HEADERS})
 
 target_link_libraries(quadratic_file_test
     PRIVATE
-        quad_lib          # ваша библиотека — уже проинструментирована в app/CMakeLists.txt
+        quad_lib          # флаги --coverage наследуются автоматически
         GTest::gtest
         GTest::gtest_main
         pthread
 )
-
-# ❗ НЕ вызываем setup_coverage — покрытие берётся из quad_lib автоматически
-# ❗ НЕ линкуем gcov явно — --coverage (в quad_lib) тянет libgcov при линковке
 
 add_test(NAME quadratic_file_test COMMAND quadratic_file_test)
