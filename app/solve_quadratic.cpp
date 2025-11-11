@@ -39,10 +39,18 @@ static std::string solveLinear(double b, double c) {
 static std::string solveTwoRealRoots(double a, double b, double c, double D) {
     const double eps = 1e-12;
     double sqrtD = std::sqrt(D);
-    double q = -0.5 * (b + std::copysign(sqrtD, b));
-    double x1 = q / a;
-    double x2 = (std::fabs(q) > eps) ? c / q : (-b - sqrtD) / (2 * a);
+    // В solveTwoRealRoots:
+    double sqrtD = std::sqrt(D);
+    double x1, x2;
+    if (b >= 0) {
+        x1 = (-b - sqrtD) / (2 * a);
+        x2 = (2 * c) / (-b - sqrtD);
+    } else {
+        x1 = (2 * c) / (-b + sqrtD);
+        x2 = (-b + sqrtD) / (2 * a);
+    }
     if (x1 > x2) std::swap(x1, x2);
+        if (x1 > x2) std::swap(x1, x2);
 
     std::ostringstream out;
     out << "Два действительных корня:\n";
