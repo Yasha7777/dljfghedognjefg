@@ -35,7 +35,7 @@ static std::string solveLinear(double b, double c) {
     return out.str();
 }
 
-// 2. Два действительных корня — УСТОЙЧИВЫЙ МЕТОД
+// 2. Два дествительных корня — УСТОЙЧИВЫЙ МЕТОД
 static std::string solveTwoRealRoots(double a, double b, double c, double D) {
     const double eps = 1e-12;
     double sqrtD = std::sqrt(D);  // ✅ только ОДНО объявление

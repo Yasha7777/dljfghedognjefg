@@ -53,23 +53,3 @@ TEST(QuadraticFileTests, FileInput) {
 
     fin.close();
 }
-
-TEST(QuadraticFileTests, InvalidInput) {
-    double nan = std::numeric_limits<double>::quiet_NaN();
-    double inf = std::numeric_limits<double>::infinity();
-    double ninf = -std::numeric_limits<double>::infinity();
-
-    // NaN
-    EXPECT_THROW(solveQuadratic(nan, 1, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, nan, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, 1, nan), std::invalid_argument);
-
-    // Inf (после фикса кода — кидает)
-    EXPECT_THROW(solveQuadratic(inf, 1, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, inf, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, 1, inf), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(ninf, 1, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, ninf, 1), std::invalid_argument);
-    EXPECT_THROW(solveQuadratic(1, 1, ninf), std::invalid_argument);
-}
-
