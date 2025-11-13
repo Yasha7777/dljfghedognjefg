@@ -9,7 +9,7 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov genhtml python3-pip gcc g++
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip gcc g++
     - pip install cppcheck-codequality gcovr==4.2
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
 
