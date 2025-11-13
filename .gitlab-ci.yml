@@ -11,46 +11,34 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev lcov python3-pip gcc g++
-    - pip install gcovr
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip gcc g++
+    - pip install cppcheck-codequality gcovr==4.2
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
 
   script:
-    - find . -name "*.gcda" -delete || true
-    - find . -name "*.gcov" -delete || true
+    - find . -name "*.gcda" -delete
+    - find . -name "*.gcov" -delete
     - mkdir -p build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -ftest-coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
-    - ctest --output-on-failure -j$(nproc)
+    - ctest --output-on-failure -j$(nproc)        # ← ЭТО ГЛАВНОЕ!
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
-
-    # LCOV — сбор и фильтрация
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
     - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
+    - genhtml coverage/filtered.info --output-directory coverage/html --title "Coverage Report" --legend
+    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --xml-pretty -o coverage/coverage.xml
+    - lcov --list coverage/filtered.info
 
-    # ГЕНЕРАЦИЯ HTML С BRANCH COVERAGE — ВСЁ В ОДНОЙ СТРОКЕ!
-    - genhtml coverage/filtered.info --branch-coverage --highlight --legend --title "solve_quadratic.cpp — Line & Branch Coverage" --output-directory coverage/html
-
-    # gcovr — современный, с ветками
-    - gcovr --root . --branches --print-summary --xml-pretty --output coverage/coverage.xml --filter 'app/solve_quadratic\.cpp'
-
-    # Сводка в логах
-    - echo "=== FINAL COVERAGE (Lines + Branches) ==="
-    - gcovr --root . --branches --print-summary --filter 'app/solve_quadratic\.cpp'
-
-  coverage: '/branch.*:\s*(\d+(?:\.\d+)?)%/'
+  coverage: '/lines\.*:\s*(\d+.\d+)%/'
   artifacts:
     paths:
       - coverage/
       - "*.log"
     when: always
     expire_in: 1 week
-    reports:
-      coverage_report:
-        coverage_format: cobertura
-        path: coverage/coverage.xml
+
 
 # =============================================
 # Остальные job'ы (не трогаем — работают)
