@@ -33,6 +33,14 @@ TEST(QuadraticSolver, Degenerate) {
     EXPECT_TRUE(solveQuadratic(0, 0, 5).empty());
 }
 
-TEST(QuadraticSolver, NaN) {
-    EXPECT_TRUE(solveQuadratic(NAN, 1, 2).empty());
+TEST(QuadraticSolver, NaN_InputA) {
+    EXPECT_TRUE(solveQuadratic(NAN, 1.0, 2.0).empty());
+}
+
+TEST(QuadraticSolver, NaN_InputB) {
+    EXPECT_TRUE(solveQuadratic(1.0, NAN, 2.0).empty());
+}
+
+TEST(QuadraticSolver, NaN_InputC) {
+    EXPECT_TRUE(solveQuadratic(1.0, 2.0, NAN).empty());
 }
