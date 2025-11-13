@@ -44,8 +44,8 @@ std::vector<double> solveQuadratic(double a, double b, double c) {
     double x2 = c / q;
 
     roots.push_back(x1);
-    roots.push_back(x2);
-    std::sort(roots.begin(), roots.end());  // x1 ≤ x2
+        roots.push_back(x2);
+        std::sort(roots.begin(), roots.end());  // x1 ≤ x2
 
-    return roots;
+        return roots;
 }
