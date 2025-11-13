@@ -5,13 +5,11 @@
 
 const double EPS = 1e-9;
 
-bool near(double a, double b) { return std::abs(a - b) < EPS; }
-
 TEST(QuadraticSolver, TwoRoots) {
     auto r = solveQuadratic(1, -3, 2);
     ASSERT_EQ(r.size(), 2);
-    EXPECT_NEAR(r[0], -2.0, EPS);
-    EXPECT_NEAR(r[1], 1.0, EPS);
+    EXPECT_NEAR(r[0], 1.0, EPS);   // ← теперь правильно: меньший корень первый
+    EXPECT_NEAR(r[1], 2.0, EPS);   // ← больший второй
 }
 
 TEST(QuadraticSolver, DoubleRoot) {
