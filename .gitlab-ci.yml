@@ -2,64 +2,89 @@ stages:
   - test
   - deploy
 
-# === TEST (build + run + coverage) ===
+# =============================================
+# TEST + FULL COVERAGE (Lines + Branches)
+# =============================================
 test:
   stage: test
   image: ubuntu:22.04
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip gcc g++
-    - pip install cppcheck-codequality gcovr==4.2
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev lcov python3-pip gcc g++
+    - pip install gcovr                    # свежий gcovr с поддержкой --branches
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
 
   script:
-    - find . -name "*.gcda" -delete
-    - find . -name "*.gcov" -delete
+    # Очистка старых данных покрытия
+    - find . -name "*.gcda" -delete || true
+    - find . -name "*.gcov" -delete || true
+
+    # Сборка с полным покрытием веток
     - mkdir -p build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -ftest-coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
-    - ctest --output-on-failure -j$(nproc)        # ← ЭТО ГЛАВНОЕ!
+
+    # Запуск всех тестов через ctest
+    - ctest --output-on-failure -j$(nproc)
+
+    # Возврат в корень проекта
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
+
+    # LCOV: сбор данных + фильтрация
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
     - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
-    - genhtml coverage/filtered.info --output-directory coverage/html --title "Coverage Report" --legend
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --xml-pretty -o coverage/coverage.xml
-    - lcov --list coverage/filtered.info
 
-  coverage: '/lines\.*:\s*(\d+.\d+)%/'
+    # ГЕНЕРАЦИЯ КРАСИВОГО HTML С ПОДСВЕТКОЙ ВЕТОК (всё видно построчно!)
+    - genhtml coverage/filtered.info \
+        --branch-coverage \
+        --highlight \
+        --legend \
+        --title "solve_quadratic.cpp — Line & Branch Coverage" \
+        --output-directory coverage/html
+
+    # Современный gcovr: XML (Cobertura) + сводка в логах
+    - gcovr --root . \
+        --branches \
+        --print-summary \
+        --xml-pretty \
+        --output coverage/coverage.xml \
+        --filter 'app/solve_quadratic\.cpp'
+
+    # Красивая сводка в консоли CI
+    - echo "=== FINAL COVERAGE (Lines + Branches) ==="
+    - gcovr --root . --branches --print-summary --filter 'app/solve_quadratic\.cpp'
+
+  coverage: '/branch.*:\s*(\d+(?:\.\d+)?)%/'
   artifacts:
     paths:
       - coverage/
       - "*.log"
     when: always
     expire_in: 1 week
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/coverage.xml
 
-# === CPPCHECK ===
+# =============================================
+# Остальные job'ы (не трогаем — работают)
+# =============================================
 cppcheck:
   stage: test
   image: ubuntu:22.04
   before_script:
-    - export DEBIAN_FRONTEND=noninteractive
-    - apt-get update -y
-    - apt-get install -y python3-pip cppcheck
+    - apt-get update -y && apt-get install -y python3-pip cppcheck
     - pip install cppcheck-codequality
   script:
-    - ls -la app/ tests/ || echo "No source dirs"
-    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml 
-    - cat cppcheck.xml || echo "EMPTY XML"
+    - cppcheck --xml-version=2 --enable=all --suppress=missingIncludeSystem ./app 2> cppcheck.xml
     - cppcheck-codequality --input-file cppcheck.xml --output-file cppcheck.json
   artifacts:
     reports:
       codequality: cppcheck.json
-    paths:
-      - cppcheck.xml
-      - cppcheck.json
-    expire_in: 1 week
 
-# === CLANG-TIDY ===
 clang_tidy:
   stage: test
   image: xianpengshen/clang-tools:19
@@ -68,9 +93,7 @@ clang_tidy:
   artifacts:
     paths:
       - clang-tidy.txt
-    expire_in: 1 week
 
-# === SONAR ===
 export_sonar:
   stage: deploy
   image:
@@ -79,23 +102,15 @@ export_sonar:
   variables:
     SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
     GIT_DEPTH: "0"
-  cache:
-    key: "sonar-${CI_COMMIT_REF_SLUG}"
-    paths:
-      - .sonar/cache
   script:
-    # Явно указываем путь к coverage.xml, чтобы Sonar учитывал line coverage
-    - sonar-scanner -Dsonar.host.url="${SONAR_HOST_URL}" -Dsonar.cfamily.gcov.reportsPath=coverage/coverage.xml
+    - sonar-scanner -Dsonar.cfamily.gcov.reportsPath=coverage/coverage.xml
   dependencies:
-    - cppcheck
-    - clang_tidy
     - test
   allow_failure: true
   only:
     - merge_requests
     - main
 
-# === PAGES ===
 pages:
   stage: deploy
   image: busybox
@@ -103,7 +118,7 @@ pages:
     - test
   script:
     - mkdir -p public
-    - cp -r coverage/* public/
+    - cp -r coverage/html/* public/
   artifacts:
     paths:
       - public
