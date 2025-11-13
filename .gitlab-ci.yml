@@ -12,48 +12,31 @@ test:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
     - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev lcov python3-pip gcc g++
-    - pip install gcovr                    # свежий gcovr с поддержкой --branches
+    - pip install gcovr
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
 
   script:
-    # Очистка старых данных покрытия
     - find . -name "*.gcda" -delete || true
     - find . -name "*.gcov" -delete || true
-
-    # Сборка с полным покрытием веток
     - mkdir -p build && cd build
     - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -ftest-coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
-
-    # Запуск всех тестов через ctest
     - ctest --output-on-failure -j$(nproc)
-
-    # Возврат в корень проекта
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
 
-    # LCOV: сбор данных + фильтрация
+    # LCOV — сбор и фильтрация
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
     - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
 
-    # ГЕНЕРАЦИЯ КРАСИВОГО HTML С ПОДСВЕТКОЙ ВЕТОК (всё видно построчно!)
-    - genhtml coverage/filtered.info \
-        --branch-coverage \
-        --highlight \
-        --legend \
-        --title "solve_quadratic.cpp — Line & Branch Coverage" \
-        --output-directory coverage/html
+    # ГЕНЕРАЦИЯ HTML С BRANCH COVERAGE — ВСЁ В ОДНОЙ СТРОКЕ!
+    - genhtml coverage/filtered.info --branch-coverage --highlight --legend --title "solve_quadratic.cpp — Line & Branch Coverage" --output-directory coverage/html
 
-    # Современный gcovr: XML (Cobertura) + сводка в логах
-    - gcovr --root . \
-        --branches \
-        --print-summary \
-        --xml-pretty \
-        --output coverage/coverage.xml \
-        --filter 'app/solve_quadratic\.cpp'
+    # gcovr — современный, с ветками
+    - gcovr --root . --branches --print-summary --xml-pretty --output coverage/coverage.xml --filter 'app/solve_quadratic\.cpp'
 
-    # Красивая сводка в консоли CI
+    # Сводка в логах
     - echo "=== FINAL COVERAGE (Lines + Branches) ==="
     - gcovr --root . --branches --print-summary --filter 'app/solve_quadratic\.cpp'
 
