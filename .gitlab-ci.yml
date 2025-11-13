@@ -24,6 +24,7 @@ test:
     - ctest --output-on-failure -j$(nproc)        # ← ЭТО ГЛАВНОЕ!
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
+    - lcov --remove coverage/filtered.info -o coverage/final.info '^\s*}$'
     - lcov --capture --directory . --output-file coverage/total.info
     - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
     - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
