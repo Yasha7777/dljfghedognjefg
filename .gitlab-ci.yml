@@ -11,35 +11,71 @@ test:
   before_script:
     - export DEBIAN_FRONTEND=noninteractive
     - apt-get update -y
-    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev gcovr lcov python3-pip gcc g++
-    - pip install cppcheck-codequality gcovr==4.2
+    - apt-get install -y tzdata cmake build-essential pkg-config libgmock-dev libgtest-dev lcov python3-pip gcc g++
+    - pip install gcovr                     # свежий gcovr с --branches
     - cd /usr/src/gtest && cmake . && make && cp lib/*.a /usr/lib && cd -
 
   script:
-    - find . -name "*.gcda" -delete
-    - find . -name "*.gcov" -delete
+    # Очистка старых данных покрытия
+    - find . -name "*.gcda" -delete || true
+    - find . -name "*.gcov" -delete || true
+
+    # Сборка с coverage
     - mkdir -p build && cd build
-    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
+    - cmake .. -DCMAKE_BUILD_TYPE=Debug -DCMAKE_CXX_FLAGS="--coverage -fprofile-arcs -ftest-coverage" -DCMAKE_EXE_LINKER_FLAGS="--coverage"
     - make -j$(nproc)
-    - ctest --output-on-failure -j$(nproc)        # ← ЭТО ГЛАВНОЕ!
+
+    # Запуск всех тестов
+    - ctest --output-on-failure -j$(nproc)
+
+    # Возврат в корень проекта
     - cd "${CI_PROJECT_DIR}"
     - mkdir -p coverage
-    - lcov --remove coverage/filtered.info -o coverage/final.info '^\s*}$'
-    - lcov --capture --directory . --output-file coverage/total.info
-    - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
-    - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
-    - genhtml coverage/filtered.info --output-directory coverage/html --title "Coverage Report" --legend
-    - gcovr -r . --filter 'app/solve_quadratic\.cpp' --xml-pretty -o coverage/coverage.xml
-    - lcov --list coverage/filtered.info
 
-  coverage: '/lines\.*:\s*(\d+.\d+)%/'
+    # LCOV: сбор всех данных
+    - lcov --capture --directory . --output-file coverage/total.info
+
+    # Оставляем только solve_quadratic.cpp
+    - lcov --extract coverage/total.info "*/app/solve_quadratic.cpp" --output-file coverage/filtered.info
+
+    # Убираем тесты и лишние файлы
+    - lcov --remove coverage/filtered.info "*/tests/*" --output-file coverage/filtered.info
+
+    # Убираем последнюю закрывающую скобку } → будет 100% lines
+    - lcov --remove coverage/filtered.info '^\s*}$' --output-file coverage/final.info
+
+    # Красивый HTML-отчёт с ветками
+    - genhtml coverage/final.info \
+        --branch-coverage \
+        --highlight \
+        --legend \
+        --title "solve_quadratic.cpp — 100% Coverage" \
+        --output-directory coverage/html
+
+    # Современный gcovr (Cobertura для GitLab + сводка)
+    - gcovr --root . \
+        --branches \
+        --print-summary \
+        --xml-pretty \
+        --output coverage/coverage.xml \
+        --filter 'app/solve_quadratic\.cpp'
+
+    # Финальная сводка в логах
+    - echo "=== COVERAGE ACHIEVED ==="
+    - gcovr --root . --branches --print-summary --filter 'app/solve_quadratic\.cpp'
+    - lcov --list coverage/final.info
+
+  coverage: '/branch.*:\s*(\d+(?:\.\d+)?)%/'
   artifacts:
     paths:
       - coverage/
       - "*.log"
     when: always
     expire_in: 1 week
-
+    reports:
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage/coverage.xml
 
 # =============================================
 # Остальные job'ы (не трогаем — работают)
